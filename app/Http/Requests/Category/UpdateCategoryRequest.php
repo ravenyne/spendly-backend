@@ -22,7 +22,10 @@ class UpdateCategoryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'name' => 'sometimes|string|max:255',
+            'icon' => 'nullable|string|max:255',
+            'color' => 'nullable|string|max:255',
         ];
     }
 }
+

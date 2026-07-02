@@ -14,6 +14,25 @@ class TransactionResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return parent::toArray($request);
+        return [
+            'id' => $this->id,
+            'title' => $this->title,
+            'amount' => $this->amount,
+            'type' => $this->type,
+            'note' => $this->note,
+            'transaction_date' => $this->transaction_date,
+            'receipt' => $this->receipt,
+            'wallet' => [
+                'id' => $this->wallet->id,
+                'name' => $this->wallet->name,
+            ],
+            'category' => [
+                'id' => $this->category->id,
+                'name' => $this->category->name,
+            ],
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
+        ];
     }
 }
+

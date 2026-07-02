@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Wallet\StoreWalletRequest;
 use App\Http\Requests\Wallet\UpdateWalletRequest;
+use App\Http\Resources\WalletResource;
 use App\Models\Wallet;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Auth;
 
 class WalletController extends Controller
 {
@@ -15,7 +17,12 @@ class WalletController extends Controller
      */
     public function index(): JsonResponse
     {
-        //
+        $wallets = Auth::guard('api')->user()->wallets;
+
+        return response()->json([
+            'success' => true,
+            'data' => WalletResource::collection($wallets),
+        ]);
     }
 
     /**
@@ -23,7 +30,13 @@ class WalletController extends Controller
      */
     public function store(StoreWalletRequest $request): JsonResponse
     {
-        //
+        $wallet = Auth::guard('api')->user()->wallets()->create($request->validated());
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Wallet created successfully.',
+            'data' => new WalletResource($wallet),
+        ], 201);
     }
 
     /**
@@ -31,7 +44,17 @@ class WalletController extends Controller
      */
     public function show(Wallet $wallet): JsonResponse
     {
-        //
+        if ($wallet->user_id !== Auth::guard('api')->id()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Wallet not found.'
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => new WalletResource($wallet),
+        ]);
     }
 
     /**
@@ -39,7 +62,20 @@ class WalletController extends Controller
      */
     public function update(UpdateWalletRequest $request, Wallet $wallet): JsonResponse
     {
-        //
+        if ($wallet->user_id !== Auth::guard('api')->id()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Wallet not found.'
+            ], 404);
+        }
+
+        $wallet->update($request->validated());
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Wallet updated successfully.',
+            'data' => new WalletResource($wallet),
+        ]);
     }
 
     /**
@@ -47,6 +83,19 @@ class WalletController extends Controller
      */
     public function destroy(Wallet $wallet): JsonResponse
     {
-        //
+        if ($wallet->user_id !== Auth::guard('api')->id()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Wallet not found.'
+            ], 404);
+        }
+
+        $wallet->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Wallet deleted successfully.'
+        ]);
     }
 }
+

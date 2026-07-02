@@ -22,7 +22,9 @@ class StoreWalletRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'name' => 'required|string|max:100',
+            'balance' => 'required|numeric|min:0',
         ];
     }
 }
+

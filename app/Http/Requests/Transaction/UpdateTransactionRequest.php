@@ -22,7 +22,15 @@ class UpdateTransactionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'wallet_id' => 'sometimes|exists:wallets,id',
+            'category_id' => 'sometimes|exists:categories,id',
+            'title' => 'sometimes|string|max:255',
+            'amount' => 'sometimes|numeric|min:0.01',
+            'type' => 'sometimes|in:income,expense',
+            'note' => 'nullable|string',
+            'transaction_date' => 'sometimes|date',
+            'receipt' => 'nullable|string',
         ];
     }
 }
+

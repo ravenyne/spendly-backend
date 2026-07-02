@@ -22,7 +22,15 @@ class StoreTransactionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'wallet_id' => 'required|exists:wallets,id',
+            'category_id' => 'required|exists:categories,id',
+            'title' => 'required|string|max:255',
+            'amount' => 'required|numeric|min:0.01',
+            'type' => 'required|in:income,expense',
+            'note' => 'nullable|string',
+            'transaction_date' => 'required|date',
+            'receipt' => 'nullable|string',
         ];
     }
 }
+

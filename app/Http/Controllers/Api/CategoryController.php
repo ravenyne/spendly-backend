@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Category\StoreCategoryRequest;
 use App\Http\Requests\Category\UpdateCategoryRequest;
+use App\Http\Resources\CategoryResource;
 use App\Models\Category;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Auth;
 
 class CategoryController extends Controller
 {
@@ -15,7 +17,12 @@ class CategoryController extends Controller
      */
     public function index(): JsonResponse
     {
-        //
+        $categories = Auth::guard('api')->user()->categories;
+
+        return response()->json([
+            'success' => true,
+            'data' => CategoryResource::collection($categories),
+        ]);
     }
 
     /**
@@ -23,7 +30,13 @@ class CategoryController extends Controller
      */
     public function store(StoreCategoryRequest $request): JsonResponse
     {
-        //
+        $category = Auth::guard('api')->user()->categories()->create($request->validated());
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Category created successfully.',
+            'data' => new CategoryResource($category),
+        ], 201);
     }
 
     /**
@@ -31,7 +44,17 @@ class CategoryController extends Controller
      */
     public function show(Category $category): JsonResponse
     {
-        //
+        if ($category->user_id !== Auth::guard('api')->id()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Category not found.'
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => new CategoryResource($category),
+        ]);
     }
 
     /**
@@ -39,7 +62,20 @@ class CategoryController extends Controller
      */
     public function update(UpdateCategoryRequest $request, Category $category): JsonResponse
     {
-        //
+        if ($category->user_id !== Auth::guard('api')->id()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Category not found.'
+            ], 404);
+        }
+
+        $category->update($request->validated());
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Category updated successfully.',
+            'data' => new CategoryResource($category),
+        ]);
     }
 
     /**
@@ -47,6 +83,19 @@ class CategoryController extends Controller
      */
     public function destroy(Category $category): JsonResponse
     {
-        //
+        if ($category->user_id !== Auth::guard('api')->id()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Category not found.'
+            ], 404);
+        }
+
+        $category->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Category deleted successfully.'
+        ]);
     }
 }
+
