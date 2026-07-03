@@ -23,6 +23,11 @@ Route::post('/register', [AuthController::class, 'register']);
 
 // Protected routes
 Route::middleware('auth:api')->group(function () {
+    // Dashboard & Statistics
+    Route::get('/dashboard', [\App\Http\Controllers\Api\DashboardController::class, 'index']);
+    Route::get('/statistics/monthly', [\App\Http\Controllers\Api\StatisticsController::class, 'monthly']);
+
+
     // Auth
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::post('/refresh', [AuthController::class, 'refresh']);

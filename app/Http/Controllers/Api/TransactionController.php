@@ -10,6 +10,7 @@ use App\Models\Transaction;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class TransactionController extends Controller
 {
@@ -47,8 +48,16 @@ class TransactionController extends Controller
             return response()->json(['success' => false, 'message' => 'Category not found.'], 404);
         }
 
-        $transaction = DB::transaction(function () use ($request, $wallet) {
-            $tx = $wallet->transactions()->create($request->validated());
+        $validated = $request->validated();
+        
+        if ($request->hasFile('receipt')) {
+            $path = $request->file('receipt')->store('receipts', 'public');
+            $validated['receipt'] = $path;
+        }
+
+        $transaction = DB::transaction(function () use ($validated, $wallet) {
+            $tx = $wallet->transactions()->create($validated);
+
 
             if ($tx->type === 'income') {
                 $wallet->balance += $tx->amount;
@@ -117,7 +126,19 @@ class TransactionController extends Controller
             }
         }
 
-        $updatedTransaction = DB::transaction(function () use ($request, $transaction) {
+        $validated = $request->validated();
+        
+        if ($request->hasFile('receipt')) {
+            // Delete old receipt
+            if ($transaction->receipt && Storage::disk('public')->exists($transaction->receipt)) {
+                Storage::disk('public')->delete($transaction->receipt);
+            }
+            // Store new receipt
+            $path = $request->file('receipt')->store('receipts', 'public');
+            $validated['receipt'] = $path;
+        }
+
+        $updatedTransaction = DB::transaction(function () use ($validated, $transaction) {
             // 1. Revert old transaction effect
             $oldWallet = $transaction->wallet;
             if ($transaction->type === 'income') {
@@ -128,7 +149,7 @@ class TransactionController extends Controller
             $oldWallet->save();
 
             // 2. Update the transaction
-            $transaction->update($request->validated());
+            $transaction->update($validated);
 
             // 3. Apply new transaction effect (refresh to get updated relations if wallet changed)
             $transaction->refresh();
@@ -174,6 +195,11 @@ class TransactionController extends Controller
                 $wallet->balance += $transaction->amount;
             }
             $wallet->save();
+
+            // Delete receipt from storage
+            if ($transaction->receipt && Storage::disk('public')->exists($transaction->receipt)) {
+                Storage::disk('public')->delete($transaction->receipt);
+            }
 
             $transaction->delete();
         });

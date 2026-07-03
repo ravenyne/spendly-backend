@@ -29,8 +29,9 @@ class UpdateTransactionRequest extends FormRequest
             'type' => 'sometimes|in:income,expense',
             'note' => 'nullable|string',
             'transaction_date' => 'sometimes|date',
-            'receipt' => 'nullable|string',
+            'receipt' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ];
     }
 }
+
 

@@ -24,6 +24,39 @@ class Category extends Model
     ];
 
     /**
+     * Get the default categories.
+     */
+    public static function getDefaultCategories(): array
+    {
+        return [
+            ['name' => 'Food', 'icon' => 'restaurant', 'color' => '#FF9800'],
+            ['name' => 'Transport', 'icon' => 'directions_car', 'color' => '#2196F3'],
+            ['name' => 'Shopping', 'icon' => 'shopping_bag', 'color' => '#9C27B0'],
+            ['name' => 'Salary', 'icon' => 'payments', 'color' => '#4CAF50'],
+            ['name' => 'Entertainment', 'icon' => 'movie', 'color' => '#E91E63'],
+            ['name' => 'Health', 'icon' => 'favorite', 'color' => '#F44336'],
+            ['name' => 'Education', 'icon' => 'school', 'color' => '#3F51B5'],
+            ['name' => 'Bills', 'icon' => 'receipt_long', 'color' => '#795548'],
+        ];
+    }
+
+    /**
+     * Seed default categories for a specific user.
+     */
+    public static function seedDefaultCategoriesForUser(User $user): void
+    {
+        foreach (self::getDefaultCategories() as $category) {
+            self::firstOrCreate([
+                'user_id' => $user->id,
+                'name' => $category['name'],
+            ], [
+                'icon' => $category['icon'],
+                'color' => $category['color'],
+            ]);
+        }
+    }
+
+    /**
      * Get the user that owns the category.
      */
     public function user(): BelongsTo

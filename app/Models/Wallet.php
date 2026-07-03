@@ -20,6 +20,8 @@ class Wallet extends Model
         'user_id',
         'name',
         'balance',
+        'color',
+        'icon',
     ];
 
     /**

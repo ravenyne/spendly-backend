@@ -29,8 +29,9 @@ class StoreTransactionRequest extends FormRequest
             'type' => 'required|in:income,expense',
             'note' => 'nullable|string',
             'transaction_date' => 'required|date',
-            'receipt' => 'nullable|string',
+            'receipt' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ];
     }
 }
+
 

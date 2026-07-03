@@ -21,7 +21,7 @@ class TransactionResource extends JsonResource
             'type' => $this->type,
             'note' => $this->note,
             'transaction_date' => $this->transaction_date,
-            'receipt' => $this->receipt,
+            'receipt_url' => $this->receipt ? url(\Illuminate\Support\Facades\Storage::url($this->receipt)) : null,
             'wallet' => [
                 'id' => $this->wallet->id,
                 'name' => $this->wallet->name,
